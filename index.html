@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anthony Diamonds</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b12;color:white;font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px;background:#a855f7;color:white;font-weight:bold}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;background:#191923;border:1px solid #414152;border-radius:8px;color:white}
+h1,h2,h3{color:#d8a6ff}
+header{padding:22px;text-align:center;background:#15111f;border-bottom:1px solid #50316c}
+header h1{margin:0;font-size:28px;letter-spacing:2px}
+header p{color:#aaa;font-size:12px}
+main{max-width:850px;margin:auto;padding:16px;padding-bottom:95px}
+.card{background:#171721;border:1px solid #303040;border-radius:14px;padding:16px;margin:14px 0}
+.hidden{display:none!important}
+.muted{color:#aaa;font-size:13px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{background:#201a2b;border-radius:12px;overflow:hidden;text-align:center}
+.game img{width:100%;height:125px;object-fit:cover}
+.game button{width:90%;margin:10px}
+.offer{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#242433;padding:12px;margin:8px 0;border-radius:9px}
+.offer button{padding:9px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171721;border-top:1px solid #444;display:flex;justify-content:space-around;padding:10px 2px;z-index:10}
+nav button{background:transparent;color:#ddd;padding:8px;font-size:12px}
+nav button.active{color:#d8a6ff}
+.status{padding:8px;background:#302442;border-radius:8px;color:#e4c8ff}
+.order{border:1px solid #424052;border-radius:10px;padding:13px;margin:12px 0}
+.order img{width:100%;max-width:250px;border-radius:8px;display:block;margin:10px 0}
+.adminTabs{display:flex;gap:5px;flex-wrap:wrap}
+.adminTabs button{font-size:11px;padding:9px}
+label{font-size:13px;color:#ccc}
+small{color:#aaa}
+#intro{position:fixed;inset:0;background:#090710;z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeOut 1s ease 2.5s forwards}
+#intro h1{font-size:30px;animation:rise 2s ease forwards}
+@keyframes rise{from{transform:translateY(100vh);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+.danger{background:#b83246}
+.success{background:#198754}
+.secondary{background:#424052}
+@media(max-width:450px){.games{grid-template-columns:1fr 1fr}.game img{height:100px}}
+</style>
+</head>
+<body>
+
+<div id="intro"><h1>ANTHONY DIAMONDS 💎</h1></div>
+
+<header>
+<h1>ANTHONY DIAMONDS</h1>
+<p>TIENDA OFICIAL DE RECARGAS DE VIDEOJUEGOS</p>
+</header>
+
+<main>
+
+<!-- AUTENTICACIÓN -->
+<section id="auth" class="card">
+<h2>Bienvenido</h2>
+<p class="muted">Inicia sesión o crea tu cuenta para comprar y consultar tus pedidos.</p>
+<div id="registerFields" class="hidden">
+<input id="name" placeholder="Tu nombre">
+</div>
+<input id="email" type="email" placeholder="Correo electrónico">
+<input id="password" type="password" placeholder="Contraseña">
+<button id="loginBtn" onclick="login()">Iniciar sesión</button>
+<button class="secondary" onclick="register()">Crear cuenta</button>
+<p id="authMsg" class="muted"></p>
+</section>
+
+<!-- TIENDA -->
+<section id="store" class="hidden">
+<div class="card">
+<h2>🎮 Selecciona tu videojuego</h2>
+<div class="games">
+<div class="game">
+<img id="ffCover" src="https://placehold.co/400x250/24142f/ffffff?text=FREE+FIRE">
+<h3>FREE FIRE</h3>
+<button onclick="selectGame('freefire')">Entrar</button>
+</div>
+<div class="game">
+<img id="bsCover" src="https://placehold.co/400x250/24142f/ffffff?text=BLOOD+STRIKE">
+<h3>BLOOD STRIKE</h3>
+<button onclick="selectGame('bloodstrike')">Entrar</button>
+</div>
+</div>
+</div>
+
+<div id="shop" class="card hidden">
+<button class="secondary" onclick="backGames()">← Volver a juegos</button>
+<h2 id="gameTitle"></h2>
+<label>ID de jugador</label>
+<input id="playerId" placeholder="Escribe tu ID">
+<label>Región</label>
+<select id="region">
+<option value="LATAM">LATAM</option>
+<option value="OTRA">Otra región</option>
+</select>
+<p class="muted" id="idMessage">Comprueba que tu ID y región sean correctos antes de comprar.</p>
+<div id="offers"></div>
+</div>
+
+<div id="checkout" class="card hidden">
+<button class="secondary" onclick="backShop()">← Volver</button>
+<h2>Finalizar pedido</h2>
+<p id="selectedOffer"></p>
+<p id="amount"></p>
+<label>Método de pago</label>
+<select id="payment"></select>
+<div class="card">
+<p>Número o dirección a transferir:</p>
+<h3 id="destination">No configurado</h3>
+</div>
+<label>Número desde donde realizas la transferencia</label>
+<input id="sender" placeholder="Número del remitente">
+<label>Adjuntar comprobante de pago (obligatorio)</label>
+<input id="proof" type="file" accept="image/*">
+<p class="muted">Solo se aceptan imágenes de hasta 5 MB.</p>
+<button id="sendOrder" onclick="sendOrder()">Enviar pedido</button>
+<p id="checkoutMsg" class="muted"></p>
+</div>
+</section>
+
+<!-- PEDIDOS -->
+<section id="myOrders" class="hidden">
+<h2>📦 Mis pedidos</h2>
+<p class="muted">Solamente tú puedes consultar los pedidos de tu cuenta.</p>
+<div id="ordersList"></div>
+</section>
+
+<!-- COMPLETADAS -->
+<section id="completed" class="hidden">
+<h2>✅ Recargas completadas</h2>
+<div class="card">
+<h2 id="completedCount">0</h2>
+<p class="muted">Recargas completadas en tu cuenta.</p>
+</div>
+<div id="completedList"></div>
+</section>
+
+<!-- ADMINISTRACIÓN -->
+<section id="admin" class="hidden">
+<h2>🔐 Panel administrativo</h2>
+<div class="card">
+<div class="adminTabs">
+<button onclick="adminTab('config')">1. Configuración</button>
+<button onclick="adminTab('orders')">2. Pedidos</button>
+<button onclick="adminTab('reasons')">3. Rechazos</button>
+<button onclick="adminTab('messages')">4. Estados</button>
+</div>
+</div>
+
+<div id="adminConfig" class="card hidden">
+<h3>Configuración de la tienda</h3>
+<p class="muted">Edita las ofertas, las imágenes, los métodos de pago y los destinos de transferencia.</p>
+<label>Configuración completa (JSON)</label>
+<textarea id="settingsEditor" rows="19"></textarea>
+<button onclick="saveSettings()">Guardar configuración</button>
+<p id="settingsMsg" class="muted"></p>
+</div>
+
+<div id="adminOrders" class="card hidden">
+<h3>Todos los pedidos</h3>
+<div id="allOrders"></div>
+</div>
+
+<div id="adminReasons" class="card hidden">
+<h3>Enviar razón de rechazo</h3>
+<p class="muted">Selecciona el pedido y la razón correspondiente.</p>
+<select id="reasonOrder"></select>
+<select id="reasonSelect">
+<option>No llegó el saldo</option>
+<option>No se pudo realizar la recarga porque el proveedor no pudo en este momento</option>
+<option>No nos llegó el comprobante de pago</option>
+</select>
+<button class="danger" onclick="rejectOrder()">Enviar rechazo</button>
+</div>
+
+<div id="adminMessages" class="card hidden">
+<h3>Enviar mensaje al cliente</h3>
+<select id="messageOrder"></select>
+<button onclick="sendStatus('Esperando comprobante de pago')">Esperando comprobante de pago</button>
+<button onclick="sendStatus('Sus diamantes se están entregando')">Sus diamantes se están entregando</button>
+<button class="success" onclick="sendStatus('Sus diamantes han sido entregados correctamente',true)">Diamantes ya en tu cuenta</button>
+<p id="adminMsg" class="muted"></p>
+</div>
+</section>
+
+<section id="account" class="card hidden">
+<h3>Mi cuenta</h3>
+<p id="accountEmail"></p>
+<button class="danger" onclick="logout()">Cerrar sesión</button>
+</section>
+</main>
+
+<nav id="bottomNav" class="hidden">
+<button onclick="showSection('store')" class="active">🎮<br>Juegos</button>
+<button onclick="showSection('myOrders')">📦<br>Pedidos</button>
+<button onclick="showSection('completed')">✅<br>Completadas</button>
+<button onclick="showSection('account')">👤<br>Cuenta</button>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+ getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+ getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,
+ updateDoc,query,where,onSnapshot,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {
+ getStorage,ref,uploadBytes,getDownloadURL
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
+/* PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO FIREBASE */
+const firebaseConfig = {
+ apiKey:"TU_API_KEY",
+ authDomain:"TU_PROYECTO.firebaseapp.com",
+ projectId:"TU_PROYECTO",
+ storageBucket:"TU_PROYECTO.firebasestorage.app",
+ messagingSenderId:"TU_SENDER_ID",
+ appId:"TU_APP_ID"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const storage=getStorage(app);
+
+let currentUser=null;
+let isAdmin=false;
+let settings=null;
+let chosenGame=null;
+let chosenOffer=null;
+let unsubscribeOrders=null;
+let unsubscribeAdmin=null;
+let ordersCache=[];
+
+const defaults={
+ games:{
+  freefire:{
+   title:"Free Fire",
+   cover:"https://placehold.co/400x250/24142f/ffffff?text=FREE+FIRE",
+   offers:[
+    {label:"110 diamantes 💎",price:255},
+    {label:"341 diamantes 💎",price:850},
+    {label:"572 diamantes 💎",price:1430},
+    {label:"1166 diamantes 💎",price:2537},
+    {label:"2398 diamantes 💎",price:4960}
+   ]
+  },
+  bloodstrike:{
+   title:"Blood Strike",
+   cover:"https://placehold.co/400x250/24142f/ffffff?text=BLOOD+STRIKE",
+   offers:[
+    {label:"51 monedas 🪙",price:230},
+    {label:"105 monedas 🪙",price:315},
+    {label:"320 monedas 🪙",price:870},
+    {label:"540 monedas 🪙",price:1380},
+    {label:"1100 monedas 🪙",price:2725}
+   ]
+  }
+ },
+ paymentMethods:["Saldo Móvil","USDT (BEP20)"],
+ transferNumbers:{
+  "Saldo Móvil":"PENDIENTE DE CONFIGURAR",
+  "USDT (BEP20)":"PENDIENTE DE CONFIGURAR"
+ }
+};
+
+function el(id){return document.getElementById(id)}
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+window.login=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,el("email").value.trim(),el("password").value);
+  el("authMsg").textContent="";
+ }catch(e){el("authMsg").textContent="No se pudo iniciar sesión: "+e.message}
+};
+
+window.register=async()=>{
+ try{
+  await createUserWithEmailAndPassword(auth,el("email").value.trim(),el("password").value);
+  el("authMsg").textContent="Cuenta creada correctamente.";
+ }catch(e){el("authMsg").textContent="No se pudo crear la cuenta: "+e.message}
+};
+
+window.logout=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(unsubscribeOrders)unsubscribeOrders();
+ if(unsubscribeAdmin)unsubscribeAdmin();
+
+ el("auth").classList.toggle("hidden",!!user);
+ el("store").classList.toggle("hidden",!user);
+ el("bottomNav").classList.toggle("hidden",!user);
+ el("account").classList.toggle("hidden",!user);
+
+ if(!user){
+  isAdmin=false;
+  el("admin").classList.add("hidden");
+  return;
+ }
+
+ el("accountEmail").textContent=user.email||"";
+ try{
+  const adminDoc=await getDoc(doc(db,"admins",user.uid));
+  isAdmin=adminDoc.exists();
+  if(isAdmin)el("admin").classList.remove("hidden");
+  await loadSettings();
+  listenMyOrders();
+  if(isAdmin)listenAdminOrders();
+ }catch(e){
+  console.error(e);
+  alert("No se pudo cargar la tienda. Comprueba la configuración de Firebase y sus reglas.");
+ }
+});
+
+async function loadSettings(){
+ const snap=await getDoc(doc(db,"settings","store"));
+ settings=snap.exists()?snap.data():defaults;
+ renderSettings();
+}
+
+function renderSettings(){
+ el("ffCover").src=settings.games.freefire.cover;
+ el("bsCover").src=settings.games.bloodstrike.cover;
+ const payment=el("payment");
+ payment.innerHTML="";
+ (settings.paymentMethods||[]).forEach(p=>{
+  const op=document.createElement("option");
+  op.value=p;op.textContent=p;payment.appendChild(op);
+ });
+ updateDestination();
+}
+
+el("payment").addEventListener("change",updateDestination);
+function updateDestination(){
+ if(!settings)return;
+ el("destination").textContent=settings.transferNumbers?.[el("payment").value]||"Consulta con el administrador";
+}
+
+window.selectGame=(game)=>{
+ chosenGame=game;
+ const data=settings.games[game];
+ el("gameTitle").textContent=data.title;
+ el("offers").innerHTML="";
+ data.offers.forEach((offer,index)=>{
+  const div=document.createElement("div");
+  div.className="offer";
+  const title=document.createElement("strong");
+  title.textContent=offer.label+" — "+offer.price+" de saldo";
+  const button=document.createElement("button");
+  button.textContent="Elegir";
+  button.onclick=()=>chooseOffer(index);
+  div.append(title,button);
+  el("offers").appendChild(div);
+ });
+ el("shop").classList.remove("hidden");
+ el("checkout").classList.add("hidden");
+};
+
+window.backGames=()=>{
+ el("shop").classList.add("hidden");
+ el("checkout").classList.add("hidden");
+};
+window.backShop=()=>el("checkout").classList.add("hidden");
+
+function chooseOffer(index){
+ const id=el("playerId").value.trim();
+ if(!id){alert("Escribe tu ID de jugador.");return}
+ if(el("region").value!=="LATAM"){
+  alert("Solo aceptamos cuentas de la región LATAM.");
+  return;
+ }
+ chosenOffer=settings.games[chosenGame].offers[index];
+ el("selectedOffer").textContent=chosenOffer.label;
+ el("amount").textContent="Monto a pagar: "+chosenOffer.price+" de saldo";
+ el("checkout").classList.remove("hidden");
+ updateDestination();
+}
+
+window.sendOrder=async()=>{
+ const sender=el("sender").value.trim();
+ const file=el("proof").files[0];
+ const btn=el("sendOrder");
+ if(!sender){alert("Escribe el número desde donde transfieres.");return}
+ if(!file){alert("Debes adjuntar el comprobante de pago.");return}
+ if(!file.type.startsWith("image/")||file.size>5*1024*1024){
+  alert("Selecciona una imagen de máximo 5 MB.");return;
+ }
+ if(el("region").value!=="LATAM"){
+  alert("La tienda solo acepta cuentas LATAM.");return;
+ }
+ btn.disabled=true;
+ el("checkoutMsg").textContent="Enviando pedido...";
+ try{
+  const orderRef=doc(collection(db,"orders"));
+  const path=`proofs/${currentUser.uid}/${orderRef.id}`;
+  await uploadBytes(ref(storage,path),file,{contentType:file.type});
+  await addDoc(collection(db,"orders"),{
+   uid:currentUser.uid,
+   email:currentUser.email||"",
+   game:chosenGame,
+   gameName:settings.games[chosenGame].title,
+   playerId:el("playerId").value.trim(),
+   playerName:"Pendiente de verificación",
+   region:"LATAM",
+   offer:chosenOffer.label,
+   price:Number(chosenOffer.price),
+   payment:el("payment").value,
+   destination:settings.transferNumbers?.[el("payment").value]||"",
+   sender,
+   proofPath:path,
+   status:"Esperando comprobante de pago",
+   reason:"",
+   completed:false,
+   createdAt:serverTimestamp()
+  });
+  el("checkoutMsg").textContent="¡Pedido enviado! Ya puedes consultarlo en Pedidos.";
+  el("proof").value="";
+  el("sender").value="";
+  showSection("myOrders");
+ }catch(e){
+  console.error(e);
+  el("checkoutMsg").textContent="Error al enviar: "+e.message;
+ }finally{btn.disabled=false}
+};
+
+function listenMyOrders(){
+ const q=query(collection(db,"orders"),where("uid","==",currentUser.uid));
+ unsubscribeOrders=onSnapshot(q,snap=>{
+  ordersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  ordersCache.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  renderMyOrders();
+ });
+}
+
+function renderMyOrders(){
+ const list=el("ordersList");
+ const done=el("completedList");
+ list.innerHTML="";
+ done.innerHTML="";
+ const completed=ordersCache.filter(o=>o.completed===true);
+ el("completedCount").textContent=completed.length;
+
+ ordersCache.forEach(o=>{
+  const html=`
+   <div class="order">
+    <strong>Pedido ${safe(o.id.slice(0,8).toUpperCase())}</strong>
+    <p>${safe(o.gameName)} — ${safe(o.offer)}</p>
+    <p>ID de jugador: ${safe(o.playerId)}</p>
+    <p>Región: ${safe(o.region)}</p>
+    <p>Estado: <span class="status">${safe(o.status)}</span></p>
+    ${o.reason?`<p>Razón: ${safe(o.reason)}</p>`:""}
+    <small>Precio: ${safe(o.price)} | Pago: ${safe(o.payment)}</small>
+   </div>`;
+  list.insertAdjacentHTML("beforeend",html);
+  if(o.completed)done.insertAdjacentHTML("beforeend",html);
+ });
+ if(!ordersCache.length)list.textContent="Todavía no tienes pedidos.";
+ if(!completed.length)done.textContent="Todavía no tienes recargas completadas.";
+}
+
+window.showSection=(id)=>{
+ ["store","myOrders","completed","account"].forEach(s=>el(s).classList.add("hidden"));
+ el(id).classList.remove("hidden");
+ if(id!=="store"){
+  el("shop").classList.add("hidden");
+  el("checkout").classList.add("hidden");
+ }
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ const index=["store","myOrders","completed","account"].indexOf(id);
+ if(index>=0)document.querySelectorAll("nav button")[index].classList.add("active");
+};
+
+window.adminTab=(tab)=>{
+ ["config","orders","reasons","messages"].forEach(t=>el("admin"+t[0].toUpperCase()+t.slice(1)).classList.add("hidden"));
+ el("admin"+tab[0].toUpperCase()+tab.slice(1)).classList.remove("hidden");
+};
+
+function listenAdminOrders(){
+ unsubscribeAdmin=onSnapshot(collection(db,"orders"),snap=>{
+  const all=snap.docs.map(d=>({id:d.id,...d.data()}));
+  all.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  ordersCache=ordersCache;
+  renderAdmin(all);
+ });
+}
+
+async function renderAdmin(all){
+ const container=el("allOrders");
+ container.innerHTML="";
+ for(const o of all){
+  let proof="";
+  try{
+   proof=await getDownloadURL(ref(storage,o.proofPath));
+  }catch(e){proof="";}
+  const div=document.createElement("div");
+  div.className="order";
+  div.innerHTML=`
+   <strong>Cliente ${safe(o.email)}</strong>
+   <p>Pedido: ${safe(o.id)}</p>
+   <p>Juego: ${safe(o.gameName)} | Oferta: ${safe(o.offer)}</p>
+   <p>ID: ${safe(o.playerId)} | Región: ${safe(o.region)}</p>
+   <p>Número remitente: ${safe(o.sender)}</p>
+   <p>Destino: ${safe(o.destination)}</p>
+   <p>Método: ${safe(o.payment)} | Precio: ${safe(o.price)}</p>
+   <p>Estado: ${safe(o.status)}</p>
+   ${proof?`<img src="${safe(proof)}" alt="Comprobante">`:"<p>Comprobante no disponible</p>"}
+   <button class="success" data-action="confirm">Pago confirmado</button>
+   <button class="danger" data-action="deny">Pago denegado</button>
+  `;
+  div.querySelector('[data-action="confirm"]').onclick=()=>updateStatus(o.id,"Sus diamantes se están entregando",false);
+  div.querySelector('[data-action="deny"]').onclick=()=>{el("reasonOrder").value=o.id;adminTab("reasons")};
+  container.appendChild(div);
+ }
+ const selects=["reasonOrder","messageOrder"];
+ selects.forEach(id=>{
+  el(id).innerHTML="";
+  all.forEach(o=>{
+   const op=document.createElement("option");
+   op.value=o.id;
+   op.textContent="Cliente — "+o.email+" — "+o.gameName+" — "+o.id.slice(0,8);
+   el(id).appendChild(op);
+  });
+ });
+}
+
+window.saveSettings=async()=>{
+ if(!isAdmin)return;
+ try{
+  const value=JSON.parse(el("settingsEditor").value);
+  await setDoc(doc(db,"settings","store"),value);
+  settings=value;
+  renderSettings();
+  el("settingsMsg").textContent="Configuración guardada correctamente.";
+ }catch(e){el("settingsMsg").textContent="Error: revisa el JSON. "+e.message}
+};
+
+function updateEditor(){
+ el("settingsEditor").value=JSON.stringify(settings,null,2);
+}
+const originalLoadSettings=loadSettings;
+
+window.rejectOrder=async()=>{
+ if(!isAdmin)return;
+ const id=el("reasonOrder").value;
+ if(!id)return;
+ try{
+  await updateDoc(doc(db,"orders",id),{
+   status:"Pago denegado",
+   reason:el("reasonSelect").value,
+   completed:false
+  });
+  el("adminMsg").textContent="Rechazo enviado.";
+ }catch(e){alert(e.message)}
+};
+
+window.sendStatus=async(message,completed=false)=>{
+ if(!isAdmin)return;
+ const id=el("messageOrder").value;
+ if(!id)return;
+ try{
+  await updateDoc(doc(db,"orders",id),{
+   status:message,
+   reason:"",
+   completed
+  });
+  el("adminMsg").textContent="Mensaje enviado correctamente.";
+ }catch(e){alert(e.message)}
+};
+
+/* Actualizar editor cuando se cargan las opciones */
+const oldRenderSettings=renderSettings;
+renderSettings=function(){
+ oldRenderSettings();
+ if(isAdmin)updateEditor();
+};
+
+</script>
+</body>
+</html>
